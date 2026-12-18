@@ -71,7 +71,7 @@ const sendMonthlyOffers = inngest.createFunction(
   {
     id: "send-monthly-offers",
     name: "Monthly Payday Offers",
-    triggers: [cron("0 10 1 * *")],
+    triggers: [{ cron: "TZ=Asia/Kolkata 0 10 1 * *" }],
   },
   (async({step}) => {
     const {deals, users}= await step.run
@@ -192,7 +192,7 @@ const autoAssignRider=inngest.createFunction({
 
     // Skipp if order doesn't exist , already assigned, or cancelled
     if(!order)return {skipped:true, reason:"Order not found"}
-    if(!order.deliveryPartnerId)return {skipped:true, reason:"Already assigned"}
+    if(order.deliveryPartnerId)return {skipped:true, reason:"Already assigned"}
     if(["Cancelled", "Delivered"].includes(order.status as string))return {skipped:true, reason:`Order is ${order.status}`}
 
 
