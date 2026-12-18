@@ -1,0 +1,12 @@
+npm install react-router-dom react-hot-toast lucide-react @icons-pack/react-simple-icons leaflet react-leaflet 
+
+react
+tailwindcss
+tsx
+
+
+npm install -D @types/leaflet
+
+
+jo outlet applayout file k andr hai woh sb pr lagu hoga 
+pr jo outlet potected routes file  return kr rhi hai woh sirf unpr lgega jo protected routes k andr hai- orders, myorders,cart yeh sb
