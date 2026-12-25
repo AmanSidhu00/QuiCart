@@ -6,7 +6,7 @@ import bcrypt from "bcrypt";
 export const getAdminStats = async (req: Request, res: Response) => {
   const [
     totalOrders,
-    totalUser,
+    totalUsers,
     totalProducts,
     outOfStock,
     totalPartners,
@@ -32,7 +32,7 @@ export const getAdminStats = async (req: Request, res: Response) => {
 
   res.json({
     totalOrders,
-    totalUser,
+    totalUsers,
     totalProducts,
     outOfStock,
     totalPartners,
@@ -82,7 +82,7 @@ export const updateDeliveryPartner = async (req: Request, res: Response) => {
   if (name) data.name = name;
   if (phone) data.phone = phone;
   if (vehicleType) data.vehicleType = vehicleType;
-  if (isActive) data.isActive = isActive;
+  data.isActive = isActive;
 
   try {
     const partner = await prisma.deliveryPartner.update({
@@ -124,17 +124,15 @@ export const assignDeliveryPartner = async (req: Request, res: Response) => {
     });
   }
 
-
   await prisma.order.update({
-    where:{id:order!.id},
-    data:{deliveryPartnerId:partner!.id,
-        deliveryOtp:otp,
-        status,
-        statusHistory:history
-    }
-  })
+    where: { id: order!.id },
+    data: {
+      deliveryPartnerId: partner!.id,
+      deliveryOtp: otp,
+      status,
+      statusHistory: history,
+    },
+  });
 
-
-  res.json({order})
-
+  res.json({ order });
 };

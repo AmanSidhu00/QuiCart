@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { prisma } from "../config/prisma.js";
 import { inngest } from "../inngest/index.js";
+import Stripe from "stripe"
 
 // Create order
 
@@ -78,6 +79,28 @@ export const createOrder = async (req: Request, res: Response) => {
 
   if (paymentMethod === "card") {
     // Stripe payment link
+    const stripe= new Stripe(process.env.STRIPE_SECRET_KEY as string)
+    
+    // Create session
+    const session = await stripe.checkout.sessions.create({
+      success_url: `${req.headers.origin}/orders?clearCart=true`,
+      cancel_url: `${req.headers.origin}/checkout`,
+      line_items: [
+        {
+          price_data: {
+              currency:"usd",
+              product_data:{
+                name:"Payment Groceries"
+              },
+              unit_amount:Math.round(total*100)
+          },
+          quantity: 1,
+        },
+      ],
+      mode: "payment",
+      metadata:{orderId:order.id}
+    });
+    return res.json({url:session.url})
   }
 
   res.json({ order });
@@ -85,18 +108,21 @@ export const createOrder = async (req: Request, res: Response) => {
   // Decrease stock
   for (const item of orderItems) {
     await prisma.product.update({
-      where: {id: item.product,},
-      data: { stock: { decrement: item.quantity }},
+      where: { id: item.product },
+      data: { stock: { decrement: item.quantity } },
     });
   }
+
+  
   // Send Stock update events for each product in the order
-   for (const item of orderItems){
-    await inngest.send({name:"inventory/stock.updated",
-      data:{productId:item.product}})
-   }
+  for (const item of orderItems) {
+    await inngest.send({
+      name: "inventory/stock.updated",
+      data: { productId: item.product },
+    });
+  }
 
-   await inngest.send({name:"order/placed", data:{orderId:order.id}})
-
+  await inngest.send({ name: "order/placed", data: { orderId: order.id } });
 };
 
 // Get User's Orders
@@ -188,12 +214,11 @@ export const getAllOrders = async (req: Request, res: Response) => {
 // GET /api/orders/:id/location
 export const getOrderLocation = async (req: Request, res: Response) => {
   const order = await prisma.order.findFirst({
-    where: { id: req.params.id as string, userId:req.user!.id },
-    select:{liveLocation:true,status:true}
+    where: { id: req.params.id as string, userId: req.user!.id },
+    select: { liveLocation: true, status: true },
+  });
 
-});
+  if (!order) return res.status(404).json({ message: "Order not found" });
 
-if(!order) return res.status(404).json({message:"Order not found"})
-
-res.json({liveLocation:order.liveLocation, status:order.status})
+  res.json({ liveLocation: order.liveLocation, status: order.status });
 };

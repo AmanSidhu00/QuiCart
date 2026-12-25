@@ -32,7 +32,7 @@ const admin = async (req: Request, res: Response, next: NextFunction) => {
       res.status(403).json({ message: "Admin access required" });
     }
 
-    next();
+    // next();
   } catch (error: any) {
     console.log(error);
     res.status(500).json({
