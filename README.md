@@ -6,6 +6,21 @@ The project focuses on building a complete client-server application using moder
 
 ---
 
+## 📸 Application Screenshots
+
+### Homepage
+![QuiCart Homepage](./screenshots/homepage.png)
+
+### Product Details
+![Product Details](./screenshots/products.png)
+
+### Shopping Cart
+![Shopping Cart](./screenshots/checkout.png)
+
+### Admin Dashboard
+![Admin Dashboard](./screenshots/admin-dashboard.png)
+
+
 ## ✨ Features
 
 ### 👤 Customer Features
